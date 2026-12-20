@@ -1,0 +1,17 @@
+https://webdocs.cs.ualberta.ca/~nathanst/papers/chen2021general.pdf
+
+https://theory.stanford.edu/~amitp/GameProgramming/Variations.html
+
+https://www.cs.unh.edu/~ruml/papers/wted-astar-socs-12.pdf
+
+https://movingai.com/wastar.html
+
+https://www.geeksforgeeks.org/a-search-algorithm/
+
+https://theory.stanford.edu/~amitp/GameProgramming/Heuristics.html
+
+
+Youtube:
+
+https://www.youtube.com/watch?v=-L-WgKMFuhE&list=PLFt_AvWsXl0cq5Umv3pMC9SPnKjfp9eGW
+

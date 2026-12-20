@@ -1,0 +1,159 @@
+{
+  "scenario_a_static_final_map1": {
+    "Regular A*": {
+      "path_len_cells": 52,
+      "path_length_px": 5897.0,
+      "turns_90": 6,
+      "turns_180": 0,
+      "total_turns": 6,
+      "wall_adjacent_cells": 29,
+      "collision_zone_cells": 33,
+      "min_hazard_clearance_px": null,
+      "expanded_nodes": 329,
+      "latency_ms": 0.914
+    },
+    "MAWNA A*": {
+      "path_len_cells": 54,
+      "path_length_px": 6130.0,
+      "turns_90": 5,
+      "turns_180": 0,
+      "total_turns": 5,
+      "wall_adjacent_cells": 7,
+      "collision_zone_cells": 14,
+      "min_hazard_clearance_px": null,
+      "expanded_nodes": 190,
+      "latency_ms": 0.944
+    },
+    "Regular D* Lite": {
+      "path_len_cells": 52,
+      "path_length_px": 5897.0,
+      "turns_90": 4,
+      "turns_180": 0,
+      "total_turns": 4,
+      "wall_adjacent_cells": 30,
+      "collision_zone_cells": 34,
+      "min_hazard_clearance_px": null,
+      "expanded_nodes": 176,
+      "latency_ms": 3.894
+    },
+    "MAWNA D* Lite": {
+      "path_len_cells": 54,
+      "path_length_px": 6130.5,
+      "turns_90": 3,
+      "turns_180": 0,
+      "total_turns": 3,
+      "wall_adjacent_cells": 7,
+      "collision_zone_cells": 13,
+      "min_hazard_clearance_px": null,
+      "expanded_nodes": 503,
+      "latency_ms": 5.445
+    }
+  },
+  "scenario_b_dynamic_midpath_replan": {
+    "Regular A*": {
+      "path_len_cells": 44,
+      "path_length_px": 4972.5,
+      "turns_90": 8,
+      "turns_180": 0,
+      "total_turns": 8,
+      "wall_adjacent_cells": 29,
+      "collision_zone_cells": 35,
+      "min_hazard_clearance_px": 163.34,
+      "expanded_nodes": 174,
+      "latency_ms": 0.926
+    },
+    "MAWNA A*": {
+      "path_len_cells": 44,
+      "path_length_px": 4973.0,
+      "turns_90": 6,
+      "turns_180": 0,
+      "total_turns": 6,
+      "wall_adjacent_cells": 17,
+      "collision_zone_cells": 18,
+      "min_hazard_clearance_px": 163.7,
+      "expanded_nodes": 468,
+      "latency_ms": 1.527
+    },
+    "Regular D* Lite": {
+      "path_len_cells": 44,
+      "path_length_px": 4972.5,
+      "turns_90": 8,
+      "turns_180": 0,
+      "total_turns": 8,
+      "wall_adjacent_cells": 29,
+      "collision_zone_cells": 35,
+      "min_hazard_clearance_px": 163.34,
+      "expanded_nodes": 65,
+      "latency_ms": 1.796
+    },
+    "MAWNA D* Lite": {
+      "path_len_cells": 44,
+      "path_length_px": 4973.0,
+      "turns_90": 8,
+      "turns_180": 0,
+      "total_turns": 8,
+      "wall_adjacent_cells": 10,
+      "collision_zone_cells": 16,
+      "min_hazard_clearance_px": 163.7,
+      "expanded_nodes": 394,
+      "latency_ms": 5.227
+    }
+  },
+  "scenario_c_synthetic_slalom": {
+    "Regular A*": {
+      "path_len_cells": 41,
+      "path_length_px": 1599.0,
+      "turns_90": 3,
+      "turns_180": 0,
+      "total_turns": 3,
+      "wall_adjacent_cells": 19,
+      "collision_zone_cells": 20,
+      "min_hazard_clearance_px": null,
+      "expanded_nodes": 408,
+      "latency_ms": 0.733
+    },
+    "MAWNA A*": {
+      "path_len_cells": 41,
+      "path_length_px": 1599.0,
+      "turns_90": 3,
+      "turns_180": 0,
+      "total_turns": 3,
+      "wall_adjacent_cells": 4,
+      "collision_zone_cells": 5,
+      "min_hazard_clearance_px": null,
+      "expanded_nodes": 388,
+      "latency_ms": 0.98
+    },
+    "Regular D* Lite": {
+      "path_len_cells": 41,
+      "path_length_px": 1599.0,
+      "turns_90": 1,
+      "turns_180": 0,
+      "total_turns": 1,
+      "wall_adjacent_cells": 41,
+      "collision_zone_cells": 41,
+      "min_hazard_clearance_px": null,
+      "expanded_nodes": 408,
+      "latency_ms": 8.109
+    },
+    "MAWNA D* Lite": {
+      "path_len_cells": 41,
+      "path_length_px": 1599.0,
+      "turns_90": 3,
+      "turns_180": 0,
+      "total_turns": 3,
+      "wall_adjacent_cells": 4,
+      "collision_zone_cells": 5,
+      "min_hazard_clearance_px": null,
+      "expanded_nodes": 257,
+      "latency_ms": 3.265
+    }
+  },
+  "artifacts": {
+    "paths_image": "C:\\Users\\Shirshak\\Desktop\\MAWNA\\outputs\\benchmarks\\planner_4way_paths.png",
+    "scenario_a_image": "C:\\Users\\Shirshak\\Desktop\\MAWNA\\outputs\\benchmarks\\planner_4way_paths_scenario_a.png",
+    "scenario_b_image": "C:\\Users\\Shirshak\\Desktop\\MAWNA\\outputs\\benchmarks\\planner_4way_paths_scenario_b.png",
+    "scenario_c_image": "C:\\Users\\Shirshak\\Desktop\\MAWNA\\outputs\\benchmarks\\planner_4way_paths_scenario_c.png",
+    "chart_image": "C:\\Users\\Shirshak\\Desktop\\MAWNA\\outputs\\benchmarks\\planner_metrics_chart.png"
+  }
+}

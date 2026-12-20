@@ -1,301 +1,205 @@
-import cv2
-from cv2 import aruco
-import numpy as np
-import os
+"""Legacy Phase-2 path finder entry point updated with workspace-relative paths."""
+
+from pathlib import Path
 from queue import PriorityQueue
-from Get_world_coords import Get_World_Coords
 import time
 
+import cv2
+import numpy as np
 
+from Get_world_coords import Get_World_Coords
+from mawna.planner.astar_planner import detect_aruco_markers
 
+REPO_ROOT = Path(__file__).resolve().parent
+DEFAULT_MAP_PATH = REPO_ROOT / "Photos" / "Final_Map1.png"
 
-img = cv2.imread(r'C:\Users\Shirshak\Desktop\Robotics Summer Project\Photos\Final_Map1.png')
-imgGray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-imgCanny = cv2.Canny(imgGray,255,255)
-print("Generating Map:\n")
-print("------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------")
-
-#FOR DETECTING ARUCO MARKERS
-
-def findArucoMarkers(img):
-
-    marker_dict=aruco.Dictionary_get(aruco.DICT_4X4_1000)
-
-    parameters_marker=aruco.DetectorParameters_create()
-
-    gray=cv2.cvtColor(img,cv2.COLOR_BGR2GRAY)
-    marker_corner,marker_IDs,reject=aruco.detectMarkers(gray,marker_dict,parameters=parameters_marker) #Detecting markers
-
-    if marker_corner: #Giving condition
-        for id,corners in zip(marker_IDs,marker_corner):
-            cv2.polylines(img,[corners.astype(np.int32)],True,(0,255,0),2,cv2.LINE_AA)
-            corners=corners.reshape(4,2)
-            corners=corners.astype(int)
-            top_right=corners[0].ravel()
-            cv2.putText(img,f"id:{id[0]}",top_right,cv2.FONT_HERSHEY_TRIPLEX,0.05,(0,0,255),thickness=1)
-            
-            peri = cv2.arcLength(corners,True)
-            epsi = 0.2*peri
-            approx = cv2.approxPolyDP(corners,epsi,True)
-            x, y, w, h = cv2.boundingRect(approx)
-            k=int(corners[0][0])
-            p=int(corners[0][1])
-            if corners[0][0]-k>=.5:
-                x+=1
-            if corners[0][1]-p>=.5:
-                y+=1
-
-    return [(x,y+1),marker_IDs,((x+1+(w//2)),y+1+(h//2))]
-
-coord_aruco,arucoFound,aruco_center = findArucoMarkers(img)
-
-#DEFINING A CLASS WITH ALL NECESSTIES FOR EACH CELL 
 
 class Spot:
     def __init__(self, x, y, w, h, id):
-        self.x=x
-        self.y=y
-        self.h=h
-        self.w=w
-        self.id=id
-        self.neighbors=[]
-        self.centre=(x+w/2,y+h/2)
-        self.edge_score=1
-        
-
-#FOR GETTING ALL THE CONTOURS
-minContours = []
-
-total = 0
-
-contours, _ = cv2.findContours(imgCanny, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+        self.x = x
+        self.y = y
+        self.h = h
+        self.w = w
+        self.id = id
+        self.neighbors = []
+        self.centre = (x + w / 2, y + h / 2)
+        self.edge_score = 1
 
 
-def getContours(img):
-    b=0
-    val={}
-    c=[]
-    i=0
-    for contour in contours:
-        area = cv2.contourArea(contour)
-        if area >50:
-            perimeter = cv2.arcLength(contour,True)
-            epsilon = 0.1*perimeter
-            approx = cv2.approxPolyDP(contour,epsilon,True)
-            x, y, w, h = cv2.boundingRect(approx)
-           
-            cv2.putText(img, str(i), (x + (w//2),y + (h//2)), cv2.FONT_HERSHEY_TRIPLEX,1, (255,0,0), 2, cv2.FILLED)
-            minContours.append(approx)
-            c.append((x,y))
-            i = i+1
-    
-        val[i]=contour
-        
-        
-    i=0
-    for l in c:
-        if coord_aruco==l:
-            b=i
-        i+=1
-    
-    # print("THE TOTAL NO. OF NODES ARE")
-    global total
-    total = i
-    return val,b
-
-#MAIN
-
-path,begin=getContours(img)
-# begin=70
+def findArucoMarkers(img):
+    return detect_aruco_markers(img, draw=True)
 
 
-#DEPENDENCIES AND VARIBLES
-id = 0
-spots = []
-
-
-w_all = []
-h_all = []
-
-w_sum = 0
-h_sum = 0
-
-
-#GETTING THE X AND Y COORDINATES ALONG WITH THE HEIGHT AND WIDTH OF EACH CELL
-for cnt in minContours:
-    x, y, w, h = cv2.boundingRect(cnt)
-    w_all.append(w)
-    h_all.append(h)
-    spots.append(Spot(x,y,w,h,id))
-
-    id = id + 1
-
-def PathCost(current,neighbor):
-    Turn_Cost=0
-    if current==neighbor:
-        Turn_Cost=0
-    elif current=="F" or current=="B":
-        if neighbor=="L" or neighbor=="R":Turn_Cost=500
-        else: Turn_Cost=1000
-
-    elif current=="L" or current=="R":
-        if neighbor=="F" or neighbor=="B":Turn_Cost=500
-        else: Turn_Cost=1000
-    
-    return Turn_Cost+116
-
-
-for w in w_all:
-    w_sum = w_sum + w
-
-for h in h_all:
-    h_sum = h_sum + h
-
-w_av = w_sum/total
-h_av = h_sum/total
-j=0
-for spot in spots:
-    i = 0
-    if j%4==0:
-        print("#",end="")
-    for cnt in minContours:
-        if(cv2.pointPolygonTest(cnt, (spot.centre[0] + w_av, spot.centre[1]), False)==1):
-            spot.neighbors.append((i,'R'))
-        elif(cv2.pointPolygonTest(cnt, (spot.centre[0] - w_av, spot.centre[1]), False)==1):
-            spot.neighbors.append((i,'L'))
-        elif(cv2.pointPolygonTest(cnt, (spot.centre[0] , spot.centre[1] + h_av), False)==1):
-            spot.neighbors.append((i,'B'))
-        elif(cv2.pointPolygonTest(cnt, (spot.centre[0] , spot.centre[1] - h_av), False)==1):
-            spot.neighbors.append((i,'F'))
-
-        i += 1
-    j+=1
-
-corner=None
-
-for spot in spots:
-    if len(spot.neighbors)<4:
-        spot.edge_score=1000
-        
-        corner=True
-    else:
-        if corner==True:
-            spot.edge_score=500
-            
-        corner=False
-imgedge = cv2.resize(img, (1500,800))
-
-Map = cv2.resize(img, (1500,800))
-
-cv2.imshow('Map',Map)
-cv2.waitKey(0)
-
-last=int(input("\n\nEnter Final Point:"))
-
-start = spots[begin]
-end = spots[last]
-hue = []
-for spot in spots:
-    hue.append( abs(spot.centre[0]-end.centre[0]) + abs(spot.centre[1]-end.centre[1]) )
-
-count = 0
-open_set = PriorityQueue()
-open_set.put( (0, count, (begin, 'F'))) #f_score, count(for tie breaking if 2 have same f_score), spot_id) 
-came_from = {begin:None}
-g_score = {spot: float("inf") for spot in range(0,i+1)}
-g_score[begin] = 0
-f_score = {spot: float("inf") for spot in range(0,i+1)}
-f_score[begin] = abs(spots[0].centre[0]-spots[last].centre[0]) + abs(spots[0].centre[1]-spots[last].centre[1])
-
-open_set_hash = {begin}
-weight=1.5
-
-expanded_nodes=0
-while not open_set.empty():
-    node = open_set.get()[2]
-    current=node[0]
-    current_direction=node[1]
-    expanded_nodes+=1
-    cv2.rectangle(img,(spots[current].x,spots[current].y),(spots[current].x+spots[current].w,spots[current].y+spots[current].h),
-                      (0,255,0),thickness=cv2.FILLED)
-    open_set_hash.remove(current)
-
-    if current == last:
-        break
-    
-    for neighbor in spots[current].neighbors :
-
-        temp_g_score = g_score[current] + PathCost(current_direction,neighbor[1])
-
-        if temp_g_score < g_score[neighbor[0]]:
-            came_from[neighbor[0]] = current
-            g_score[neighbor[0]] = temp_g_score
-            
-            if temp_g_score<hue[neighbor[0]]:
-                f_score[neighbor[0]] =temp_g_score + hue[neighbor[0]] + spots[neighbor[0]].edge_score
-            else:
-                f_score[neighbor[0]] =(temp_g_score + (2*weight-1)*hue[neighbor[0]])/weight + spots[neighbor[0]].edge_score
-            
-            if neighbor[0] not in open_set_hash:
-                count = count + 1
-                open_set.put((f_score[neighbor[0]], count, (neighbor[0],neighbor[1])))
-                open_set_hash.add(neighbor[0])
-
-path_to_Traverse=[]
-
-def print_path(img):
-    nodes=[]
-    current=last
-    while came_from[current]!=None:
-        nodes.append(came_from[current])
-        current=came_from[current]
-    for node in nodes:
-        cv2.rectangle(img,(spots[node].x,spots[node].y),(spots[node].x+spots[node].w,spots[node].y+spots[node].h),
-                      (255,0,0),thickness=cv2.FILLED)
-        path_to_Traverse.append([(spots[node].x+w//2),(spots[node].y+h//2)])
-        
-
-print_path(img)
-path_to_Traverse.append(aruco_center)
-real_path=Get_World_Coords(path_to_Traverse)
-
-def send_coords():
-    center=real_path[0][len(real_path[0])-1]
-    del list(real_path[0])[-1]
-    real_path_new=real_path.tolist()
-    return real_path_new,center
-
-def Show_Path(time,show_map=False,track=False):
-    if show_map:
-        cv2.imshow('Map', Map)
-        cv2.waitKey(0)
-    if track:
-        Track(time)
-
-def Track(time):
-    add=0
-    net_time=[]
-    for t in time:
-        if t[0]=="R" or t[0]=="L":
-            add=t[1]
-            continue
+def PathCost(current, neighbor):
+    Turn_Cost = 0
+    if current == neighbor:
+        Turn_Cost = 0
+    elif current == "F" or current == "B":
+        if neighbor == "L" or neighbor == "R":
+            Turn_Cost = 500
         else:
-            t[1]+=add+0.42
-            add=0
-        net_time.append(t)
-    for coords,t in zip(path_to_Traverse,net_time):
-            t[1]=t[1]*1000
-            imgFinal=cv2.circle(img,(coords[0],coords[1]),30,(255,0,0),thickness=cv2.FILLED)
-            imgFinal = cv2.resize(imgFinal, (1500,800))
-            cv2.imshow('Tracked', imgFinal)
-            cv2.waitKey(int(t[1]))
+            Turn_Cost = 1000
+    elif current == "L" or current == "R":
+        if neighbor == "F" or neighbor == "B":
+            Turn_Cost = 500
+        else:
+            Turn_Cost = 1000
+    return Turn_Cost + 116
 
 
+def run_legacy_pathfinder(map_path: Path = DEFAULT_MAP_PATH, goal_id: int = None, show_gui: bool = True):
+    img = cv2.imread(str(map_path))
+    if img is None:
+        raise FileNotFoundError(f"Map image not found: {map_path}")
 
-imgFinal = cv2.resize(img, (1500,800))
+    imgGray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    imgCanny = cv2.Canny(imgGray, 255, 255)
+    coord_aruco, arucoFound, aruco_center = findArucoMarkers(img)
 
-if __name__=="__main__":
+    minContours = []
+    contours, _ = cv2.findContours(imgCanny, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+
+    b = 0
+    c = []
+    idx = 0
+    for contour in contours:
+        if cv2.contourArea(contour) > 50:
+            perimeter = cv2.arcLength(contour, True)
+            approx = cv2.approxPolyDP(contour, 0.1 * perimeter, True)
+            x, y, w, h = cv2.boundingRect(approx)
+            cv2.putText(
+                img,
+                str(idx),
+                (x + (w // 2), y + (h // 2)),
+                cv2.FONT_HERSHEY_TRIPLEX,
+                1,
+                (255, 0, 0),
+                2,
+                cv2.FILLED,
+            )
+            minContours.append(approx)
+            c.append((x, y))
+            idx += 1
+
+    for i_c, l in enumerate(c):
+        if coord_aruco == l:
+            b = i_c
+    total = idx
+    begin = b
+
+    spots = []
+    w_all = []
+    h_all = []
+    for cell_id, cnt in enumerate(minContours):
+        x, y, w, h = cv2.boundingRect(cnt)
+        w_all.append(w)
+        h_all.append(h)
+        spots.append(Spot(x, y, w, h, cell_id))
+
+    w_av = sum(w_all) / total
+    h_av = sum(h_all) / total
+    for spot in spots:
+        for i_cnt, cnt in enumerate(minContours):
+            if cv2.pointPolygonTest(cnt, (spot.centre[0] + w_av, spot.centre[1]), False) == 1:
+                spot.neighbors.append((i_cnt, "R"))
+            elif cv2.pointPolygonTest(cnt, (spot.centre[0] - w_av, spot.centre[1]), False) == 1:
+                spot.neighbors.append((i_cnt, "L"))
+            elif cv2.pointPolygonTest(cnt, (spot.centre[0], spot.centre[1] + h_av), False) == 1:
+                spot.neighbors.append((i_cnt, "B"))
+            elif cv2.pointPolygonTest(cnt, (spot.centre[0], spot.centre[1] - h_av), False) == 1:
+                spot.neighbors.append((i_cnt, "F"))
+
+    corner = None
+    for spot in spots:
+        if len(spot.neighbors) < 4:
+            spot.edge_score = 1000
+            corner = True
+        else:
+            if corner:
+                spot.edge_score = 500
+            corner = False
+
+    Map = cv2.resize(img, (1500, 800))
+    if show_gui:
+        cv2.imshow("Map", Map)
+        cv2.waitKey(0)
+
+    if goal_id is None:
+        goal_id = int(input("\n\nEnter Final Point: "))
+
+    end = spots[goal_id]
+    hue = [abs(s.centre[0] - end.centre[0]) + abs(s.centre[1] - end.centre[1]) for s in spots]
+
+    count = 0
+    open_set = PriorityQueue()
+    open_set.put((0, count, (begin, "F")))
+    came_from = {begin: None}
+    g_score = {spot_i: float("inf") for spot_i in range(len(spots))}
+    g_score[begin] = 0
+    f_score = {spot_i: float("inf") for spot_i in range(len(spots))}
+    f_score[begin] = abs(spots[0].centre[0] - spots[goal_id].centre[0]) + abs(
+        spots[0].centre[1] - spots[goal_id].centre[1]
+    )
+    open_set_hash = {begin}
+    weight = 1.5
+
+    while not open_set.empty():
+        node = open_set.get()[2]
+        current, current_direction = node[0], node[1]
+        cv2.rectangle(
+            img,
+            (spots[current].x, spots[current].y),
+            (spots[current].x + spots[current].w, spots[current].y + spots[current].h),
+            (0, 255, 0),
+            thickness=cv2.FILLED,
+        )
+        open_set_hash.remove(current)
+        if current == goal_id:
+            break
+        for neighbor in spots[current].neighbors:
+            temp_g_score = g_score[current] + PathCost(current_direction, neighbor[1])
+            if temp_g_score < g_score[neighbor[0]]:
+                came_from[neighbor[0]] = current
+                g_score[neighbor[0]] = temp_g_score
+                if temp_g_score < hue[neighbor[0]]:
+                    f_score[neighbor[0]] = temp_g_score + hue[neighbor[0]] + spots[neighbor[0]].edge_score
+                else:
+                    f_score[neighbor[0]] = (
+                        (temp_g_score + (2 * weight - 1) * hue[neighbor[0]]) / weight
+                        + spots[neighbor[0]].edge_score
+                    )
+                if neighbor[0] not in open_set_hash:
+                    count += 1
+                    open_set.put((f_score[neighbor[0]], count, (neighbor[0], neighbor[1])))
+                    open_set_hash.add(neighbor[0])
+
+    path_to_traverse = []
+    nodes = []
+    current = goal_id
+    while came_from[current] is not None:
+        nodes.append(came_from[current])
+        current = came_from[current]
+    for n_id in nodes:
+        cv2.rectangle(
+            img,
+            (spots[n_id].x, spots[n_id].y),
+            (spots[n_id].x + spots[n_id].w, spots[n_id].y + spots[n_id].h),
+            (0, 130, 255),
+            thickness=cv2.FILLED,
+        )
+        path_to_traverse.append([spots[n_id].x + spots[n_id].w // 2, spots[n_id].y + spots[n_id].h // 2])
+
+    if aruco_center is not None:
+        path_to_traverse.append(list(aruco_center))
+    real_path = Get_World_Coords(path_to_traverse, image_shape=img.shape)
+    imgFinal = cv2.resize(img, (1500, 800))
+    return real_path, imgFinal
+
+
+if __name__ == "__main__":
+    real_path, imgFinal = run_legacy_pathfinder(show_gui=True)
     print(real_path)
-    cv2.imwrite(r'Photos/output.png',imgFinal)
-    cv2.imshow('Contour Detection', imgFinal)
+    out_path = REPO_ROOT / "Photos" / "output.png"
+    cv2.imwrite(str(out_path), imgFinal)
+    cv2.imshow("Contour Detection", imgFinal)
     cv2.waitKey(0)

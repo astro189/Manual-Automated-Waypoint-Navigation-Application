@@ -1,0 +1,132 @@
+{
+  "safety_cnn": [
+    {
+      "model": "SafetyZoneCNN",
+      "variant": "PyTorch FP32",
+      "size_mb": 0.059,
+      "val_accuracy_pct": 100.0,
+      "cosine_vs_fp32": 1.0,
+      "min_ms": 0.595,
+      "mean_ms": 0.773,
+      "p50_ms": 0.777,
+      "p95_ms": 1.103,
+      "max_ms": 1.485,
+      "fps": 1293.54
+    },
+    {
+      "model": "SafetyZoneCNN",
+      "variant": "PyTorch Pruned (35% sparsity)",
+      "size_mb": 0.059,
+      "val_accuracy_pct": 100.0,
+      "cosine_vs_fp32": 0.98815,
+      "min_ms": 0.618,
+      "mean_ms": 0.829,
+      "p50_ms": 0.761,
+      "p95_ms": 1.022,
+      "max_ms": 2.751,
+      "fps": 1206.11
+    },
+    {
+      "model": "SafetyZoneCNN",
+      "variant": "ONNX Runtime FP32",
+      "size_mb": 0.047,
+      "val_accuracy_pct": 100.0,
+      "cosine_vs_fp32": 1.0,
+      "min_ms": 0.056,
+      "mean_ms": 0.059,
+      "p50_ms": 0.059,
+      "p95_ms": 0.064,
+      "max_ms": 0.066,
+      "fps": 17012.59
+    },
+    {
+      "model": "SafetyZoneCNN",
+      "variant": "ONNX Runtime Pruned",
+      "size_mb": 0.047,
+      "val_accuracy_pct": 100.0,
+      "cosine_vs_fp32": 0.98815,
+      "min_ms": 0.057,
+      "mean_ms": 0.058,
+      "p50_ms": 0.058,
+      "p95_ms": 0.06,
+      "max_ms": 0.065,
+      "fps": 17208.25
+    },
+    {
+      "model": "SafetyZoneCNN",
+      "variant": "ONNX Runtime INT8 (QDQ)",
+      "size_mb": 0.026,
+      "val_accuracy_pct": 100.0,
+      "cosine_vs_fp32": 0.99984,
+      "min_ms": 0.072,
+      "mean_ms": 0.074,
+      "p50_ms": 0.073,
+      "p95_ms": 0.08,
+      "max_ms": 0.084,
+      "fps": 13520.21
+    }
+  ],
+  "yolov8n": [
+    {
+      "model": "YOLOv8n",
+      "variant": "PyTorch FP32 (Ultralytics)",
+      "size_mb": 6.246,
+      "cosine_vs_fp32": 1.0,
+      "min_ms": 30.375,
+      "mean_ms": 32.407,
+      "p50_ms": 32.631,
+      "p95_ms": 33.898,
+      "max_ms": 33.924,
+      "fps": 30.86
+    },
+    {
+      "model": "YOLOv8n",
+      "variant": "ONNX Runtime FP32",
+      "size_mb": 12.23,
+      "cosine_vs_fp32": 1.0,
+      "min_ms": 37.008,
+      "mean_ms": 38.865,
+      "p50_ms": 38.604,
+      "p95_ms": 41.069,
+      "max_ms": 41.54,
+      "fps": 25.73
+    },
+    {
+      "model": "YOLOv8n",
+      "variant": "ONNX Runtime INT8 (Dynamic)",
+      "size_mb": 3.33,
+      "cosine_vs_fp32": 0.99936,
+      "min_ms": 40.327,
+      "mean_ms": 42.653,
+      "p50_ms": 42.749,
+      "p95_ms": 45.388,
+      "max_ms": 46.791,
+      "fps": 23.44
+    },
+    {
+      "model": "YOLOv8n",
+      "variant": "ONNX Runtime INT8 (Static QDQ)",
+      "size_mb": 3.359,
+      "cosine_vs_fp32": 0.99884,
+      "min_ms": 38.069,
+      "mean_ms": 38.952,
+      "p50_ms": 38.683,
+      "p95_ms": 40.624,
+      "max_ms": 42.465,
+      "fps": 25.67
+    },
+    {
+      "model": "YOLOv8n",
+      "variant": "C++17 ORT INT8 (mawna_edge_bench)",
+      "size_mb": 3.33,
+      "cosine_vs_fp32": null,
+      "min_ms": 46.539,
+      "mean_ms": 49.125,
+      "p50_ms": 47.726,
+      "p95_ms": 60.73,
+      "max_ms": null,
+      "fps": 20.36
+    }
+  ],
+  "cpp_astar_mean_ms": 0.0313
+}

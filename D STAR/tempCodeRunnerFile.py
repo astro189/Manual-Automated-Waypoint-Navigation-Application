@@ -1,0 +1,5 @@
+  #    print(node.pos)
+    #    next_node.rhs=float('inf')
+    #    fn=key(next_node)
+    #    print(next_node.g, next_node.rhs)
+    #    U.insert(next_node.id, fn)
