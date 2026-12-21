@@ -146,7 +146,7 @@ class MultiObjectTracker:
                 trk.risk_level = "CAUTION"
                 if frame_risk == "NOMINAL":
                     frame_risk = "CAUTION_STOP_SIGN"
-            elif in_corridor and (rel_bottom > 0.76 or rel_height > 0.42):
+            elif in_corridor and (rel_bottom > 0.76 or rel_height > 0.52):
                 trk.risk_level = "HAZARD"
                 frame_risk = "HAZARD_REROUTE"
             elif in_corridor and (rel_bottom > 0.56 or rel_height > 0.25):
@@ -219,11 +219,11 @@ def draw_safety_hud(
     # )
     # cv2.polylines(vis, [poly], True, corridor_color, 2, cv2.LINE_AA)
 
-    if corridor_path_px and len(corridor_path_px) > 1:
-        pts = np.array(corridor_path_px, dtype=np.int32)
-        # cv2.polylines(vis, [pts], False, (255, 160, 0), 4, cv2.LINE_AA)
-        for p in corridor_path_px[::2]:
-            cv2.circle(vis, p, 4, (255, 220, 0), -1)
+    # if corridor_path_px and len(corridor_path_px) > 1:
+    #     pts = np.array(corridor_path_px, dtype=np.int32)
+    #     # cv2.polylines(vis, [pts], False, (255, 160, 0), 4, cv2.LINE_AA)
+    #     for p in corridor_path_px[::2]:
+    #         cv2.circle(vis, p, 4, (255, 220, 0), -1)
 
     risk_colors = {
         "SAFE": (60, 220, 60),
